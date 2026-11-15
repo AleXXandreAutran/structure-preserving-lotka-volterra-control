@@ -1,0 +1,28 @@
+{
+  "objective": -1.5490581443583837,
+  "residual": 9.94933171405421e-08,
+  "min_state": 0.02197979868968014,
+  "balance_error": 1.6431300764452317e-14,
+  "chi1": 0.9683321077094288,
+  "chi2": 0.9532838852876786,
+  "components": [
+    1.0025012766994394,
+    0.45607919039910605,
+    0.10557492022275934,
+    -3.1132135316796887
+  ],
+  "harvest": 3.8915169145996105,
+  "harvest_rule": "left",
+  "iterations": 83,
+  "forward": 103,
+  "adjoint": 103,
+  "seconds": 0.11042170799919404,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "accepted": true,
+  "label": "I",
+  "method": "L-BFGS-B",
+  "timed_seconds": 0.11046329099917784,
+  "verified_residual": 9.94933171405421e-08,
+  "samples": 86,
+  "first_accepted_seconds": 0.09583979099988937
+}
