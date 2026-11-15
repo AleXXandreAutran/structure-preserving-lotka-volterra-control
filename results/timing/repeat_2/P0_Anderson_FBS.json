@@ -1,0 +1,28 @@
+{
+  "objective": -1.5724678587664094,
+  "residual": 0.05468496707818882,
+  "min_state": 0.023060402787089034,
+  "balance_error": 2.4202861936828413e-14,
+  "chi1": 0.9683322552028193,
+  "chi2": 0.9531535692918037,
+  "components": [
+    0.9897635942853898,
+    0.47102693855695105,
+    0.11317589400967575,
+    -3.146434285618426
+  ],
+  "harvest": 3.9330428570230325,
+  "harvest_rule": "left",
+  "iterations": 12000,
+  "forward": 12001,
+  "adjoint": 12001,
+  "seconds": 8.130350624996936,
+  "theta": 0.01,
+  "accepted": false,
+  "label": "P0",
+  "method": "Anderson-FBS",
+  "timed_seconds": 8.130413291000878,
+  "verified_residual": 0.05468496707818882,
+  "samples": 12003,
+  "first_accepted_seconds": null
+}
