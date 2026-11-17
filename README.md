@@ -1,3 +1,1 @@
-# Lotka–Volterra optimal control
-
-Optimal harvesting for a predator–prey model with diffusion. The code compares IMEX and a positivity-preserving scheme, with two ways of computing the harvest reward.
+This repository contains the code and numerical results for my paper Quadrature-Induced Local Minima in Structure-Preserving Lotka–Volterra Control. The experiments compare two ways of counting the catch in the same positivity-preserving scheme, with IMEX Euler as a baseline.
