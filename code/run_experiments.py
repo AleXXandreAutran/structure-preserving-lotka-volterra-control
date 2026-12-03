@@ -47,6 +47,52 @@ def warm():
         P.hessian(u, np.ones(P.shape), v, p)
 
 
+def threshold_tests(P, u, d, spectrum):
+    """Compare the sweep derivative with its predicted largest-mode multiplier."""
+    values = []
+    norm_d = P.norm(d)
+    scale = max(1.0, np.max(np.abs(d)))
+    gradient = P.gradient(u)
+    for ratio in (0.95, 1.05):
+        theta = ratio * spectrum['theta_max']
+        step = theta / P.par.lam
+        predicted_signed = 1 - step * spectrum['mu_max']
+        projected_argument = u - step * gradient
+        baseline = np.clip(projected_argument, 0, P.par.umax)
+        for amplitude in (1e-5, 1e-6):
+            delta = amplitude / scale
+            x = u + delta * d
+            perturbed_argument = x - step * P.gradient(x)
+            perturbed = np.clip(perturbed_argument, 0, P.par.umax)
+            response = (perturbed - baseline) / delta
+            face_changes = np.count_nonzero(
+                ((baseline == 0) != (perturbed == 0))
+                | ((baseline == P.par.umax) != (perturbed == P.par.umax))
+            )
+            values.append(dict(
+                theta=theta,
+                ratio=ratio,
+                amplitude=amplitude,
+                delta=delta,
+                projected_face_changes=int(face_changes),
+                predicted=abs(predicted_signed),
+                measured=P.norm(response) / norm_d,
+                predicted_signed=predicted_signed,
+                measured_signed=P.inner(d, response) / P.inner(d, d),
+                relative_mode_residual=P.norm(response - predicted_signed * d) / norm_d,
+            ))
+    return values
+
+
+def recheck_thresholds():
+    """Update only the direction tests using previously computed reference controls."""
+    spectra = load('spectra')
+    for s in LABELS:
+        direction = np.load(OUT / f'spectrum_{s}.npz')['direction']
+        spectra[s]['local_threshold_test'] = threshold_tests(problem(s), refcontrol(s), direction, spectra[s])
+    save('spectra', spectra)
+
+
 def reference(reuse=False):
     rr = load('reference') if reuse else {}
     spec = load('spectra') if reuse else {}
@@ -78,21 +124,7 @@ def reference(reuse=False):
         _, algs[s]['FBS'] = sweep(P, 0.0093, maxiter=12000)
         _, algs[s]['Anderson-FBS'] = sweep(P, 0.01, anderson=True, maxiter=12000)
         _, algs[s]['SPG'] = spg(P, maxiter=10000)
-        delta = 1e-05 / max(1, np.max(np.abs(d)))
-        local = []
-        for ratio in [0.95, 1.05]:
-            theta = ratio * spec[s]['theta_max']
-
-            def G(x):
-                return np.clip(x - theta / P.par.lam * P.gradient(x), 0, P.par.umax)
-            measured = P.norm((G(u + delta * d) - G(u)) / delta) / P.norm(d)
-            local.append(dict(
-                theta=theta,
-                ratio=ratio,
-                predicted=abs(1 - theta * spec[s]['mu_max'] / P.par.lam),
-                measured=measured,
-            ))
-        spec[s]['local_threshold_test'] = local
+        spec[s]['local_threshold_test'] = threshold_tests(P, u, d, spec[s])
         save('spectra', spec)
         save('algorithms', algs)
         V = problem('imex', 80, 1920)
@@ -287,7 +319,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         '--phase',
-        choices=['all', 'reference', 'derivatives', 'grids', 'coarse', 'fixed', 'multistart'],
+        choices=['all', 'reference', 'derivatives', 'grids', 'coarse', 'fixed', 'multistart', 'thresholds'],
         default='all',
     )
     parser.add_argument('--reuse', action='store_true')
@@ -312,6 +344,9 @@ def main():
         'fixed': fixed,
         'multistart': multistart,
     }
+    if args.phase == 'thresholds':
+        recheck_thresholds()
+        return
     for key, job in jobs.items():
         if args.phase in ('all', key):
             job()
