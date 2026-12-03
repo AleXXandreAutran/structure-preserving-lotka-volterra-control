@@ -7,8 +7,11 @@ import math
 import statistics
 
 
+from figure_style import METHOD_STYLES, PROBLEM_LABELS
+
+
 ROOT = Path(__file__).resolve().parents[1]
-METHODS = ("FBS", "Anderson-FBS", "SPG", "L-BFGS-B")
+METHODS = tuple(METHOD_STYLES)
 PROBLEMS = ("I", "P0", "P1")
 THRESHOLD = 1e-6
 
@@ -89,9 +92,7 @@ def draw(selected, output):
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter, LogFormatterMathtext, MaxNLocator, NullLocator
 
-    colors = ("#244e7d", "#b47a23", "#008c86", "#c3493f")
-    styles = ((0, (4, 3)), (0, (1, 1.5)), "-", (0, (4, 2, 1, 2)))
-    titles = ("I (IMEX)", r"$P_0$ (old state)", r"$P_1$ (new state)")
+    titles = [PROBLEM_LABELS[scheme] for scheme in ("imex", "positive", "flux")]
     settings = {"font.family": "serif", "font.serif": ["cmr10"],
                 "mathtext.fontset": "cm", "font.size": 11,
                 "axes.formatter.use_mathtext": True, "axes.unicode_minus": False,
@@ -102,7 +103,7 @@ def draw(selected, output):
                                top=0.82, wspace=0.14)
         handles = []
         for index, (axis, problem, title) in enumerate(zip(axes, PROBLEMS, titles)):
-            for method, color, style in zip(METHODS, colors, styles):
+            for method, (color, style) in METHOD_STYLES.items():
                 _, samples, accepted = selected[problem, method]
                 times, residuals = zip(*thin(samples))
                 line, = axis.plot(times, residuals, color=color, linestyle=style,
@@ -144,13 +145,13 @@ def draw(selected, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=ROOT / "results/timing",
-                        help="Folder containing the five archived repetitions.")
+    parser.add_argument("--data", type=Path, default=ROOT / "results/timing_rerun",
+                        help="Directory of the measured five-repeat campaign.")
     parser.add_argument("--output", type=Path, default=ROOT / "figures/algorithm_timing.pdf",
                         help="Output PDF path.")
     args = parser.parse_args()
     if not (args.data / "metadata.json").is_file():
-        parser.error(f"Timing data missing in {args.data}. Copy the archived results/timing/ folder first.")
+        parser.error(f"Timing data missing in {args.data}. Run benchmark_timing.py or pass --data results/timing to draw the historical measurements.")
     try:
         selected = read_runs(args.data)
     except (OSError, ValueError, KeyError, TypeError) as error:
