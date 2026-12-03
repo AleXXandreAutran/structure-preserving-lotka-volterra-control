@@ -1,4 +1,3 @@
-"""Refresh manuscript tables from a completed run_experiments.py campaign."""
 import argparse
 import json
 from pathlib import Path
