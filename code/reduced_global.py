@@ -135,16 +135,17 @@ def run():
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
+    from figure_style import GUIDE_COLOR, PROBLEM_COLORS, PROBLEM_LABELS
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0), layout='constrained')
     xx = np.linspace(0, 3, 360)
     zz = np.linspace(0, 3, 360)
     X, Z = np.meshgrid(xx, zz)
-    for ax, fun, title in zip(axes, [f0, f1], ['Old-state reward', 'Flux reward']):
+    for ax, fun, title in zip(axes, [f0, f1], [PROBLEM_LABELS['positive'], PROBLEM_LABELS['flux']]):
         cs = ax.contourf(X, Z, fun(X, Z), levels=30, cmap='viridis')
         fig.colorbar(cs, ax=ax, label='Normalized cost')
         ax.set(xlabel='First effort x', ylabel='Second effort z', title=title)
     axes[0].plot(xf, zf, 'r*', ms=10)
-    axes[0].plot(0, 2, 'ro', ms=5)
+    axes[0].plot(0, 2, 'ro', ms=5, clip_on=False, zorder=5)
     axes[1].plot(tf, tf, 'r*', ms=10)
     fig.savefig(FIG / 'reduced_landscape.pdf')
     fig.savefig(FIG / 'reduced_landscape.png', dpi=200)
@@ -156,12 +157,12 @@ def run():
     budget1 = lambda x, z: 0.5 * (x * x + z * z) + 10 / ((1 + x) * (1 + z)) - 10
     budget_continuous = lambda x, z: 0.5 * (x * x + z * z) - 10 * (1 - np.exp(-(x + z)))
     assert 1 < 10 / (1 + 2) ** 2
-    for fun, label in [
-        (budget0, 'Old-state'),
-        (budget1, 'Flux'),
-        (budget_continuous, 'Continuous'),
+    for fun, label, color in [
+        (budget0, PROBLEM_LABELS['positive'], PROBLEM_COLORS['positive']),
+        (budget1, PROBLEM_LABELS['flux'], PROBLEM_COLORS['flux']),
+        (budget_continuous, 'Continuous', GUIDE_COLOR),
     ]:
-        ax.plot(x, fun(x, z), label=label)
+        ax.plot(x, fun(x, z), label=label, color=color)
     (OUT / 'reduced_budget.json').write_text(json.dumps(
         dict(
             tau=1,
