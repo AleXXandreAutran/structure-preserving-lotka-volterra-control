@@ -1,0 +1,27 @@
+{
+  "objective": -1.5946815059332098,
+  "residual": 9.700151175628946e-07,
+  "min_state": 0.023058190216906034,
+  "balance_error": 2.531308496145357e-14,
+  "chi1": 0.9683322552028193,
+  "chi2": 0.9528850702649431,
+  "components": [
+    0.9874939909089706,
+    0.47959159289377695,
+    0.1374425094199745,
+    -3.1992095991559317
+  ],
+  "harvest": 3.999011998944914,
+  "harvest_rule": "left",
+  "iterations": 4198,
+  "forward": 4203,
+  "adjoint": 4199,
+  "seconds": 1.5079156669999065,
+  "accepted": true,
+  "label": "P0",
+  "method": "SPG",
+  "timed_seconds": 1.5079424590003327,
+  "verified_residual": 9.700151175628946e-07,
+  "samples": 4201,
+  "first_accepted_seconds": 1.507764916999804
+}

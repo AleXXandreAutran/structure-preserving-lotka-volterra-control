@@ -1,0 +1,73 @@
+{
+  "M": 80,
+  "N": 120,
+  "parameters": {
+    "T": 4.0,
+    "m": 1.0,
+    "r": 1.2,
+    "alpha": 1.0,
+    "beta": 1.0,
+    "q": 1.0,
+    "mu1": 0.002,
+    "mu2": 0.002,
+    "gamma1": 0.5,
+    "gamma2": 0.5,
+    "lam": 0.05,
+    "eta": 0.8,
+    "umax": 2.0
+  },
+  "initial_control": 0,
+  "acceptance_tolerance": 1e-06,
+  "single_thread_limits": true,
+  "jit_warmup_excluded": true,
+  "thread_environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1"
+  },
+  "lotka_sha256": "8f425a5a2eb78f600cc92d810f34201529e3aa8c856840ceccd9a504446b6274",
+  "timing": "perf_counter on each unmodified solver call, including final diagnostics. The initial residual is shown at time zero. Verification uses a separate problem after stopping the clock. All runs execute sequentially.",
+  "settings": {
+    "L-BFGS-B": {
+      "tol": 1e-07,
+      "maxiter": 1500,
+      "maxcor": 38
+    },
+    "FBS": {
+      "theta": 0.0093,
+      "maxiter": 12000
+    },
+    "Anderson-FBS": {
+      "theta": 0.01,
+      "maxiter": 12000,
+      "depth": 10,
+      "omega": 0.8,
+      "regularization": 1e-10
+    },
+    "SPG": {
+      "maxiter": 10000
+    }
+  },
+  "problem_order": [
+    "I",
+    "P0",
+    "P1"
+  ],
+  "method_order": [
+    "L-BFGS-B",
+    "FBS",
+    "Anderson-FBS",
+    "SPG"
+  ],
+  "machine": "arm64",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "numba": "0.65.1",
+  "repetition": 4,
+  "date_utc": "2026-12-03T13:22:02.699478+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "objective": -1.549058144358245,
+  "residual": 9.960862548119565e-07,
+  "min_state": 0.02197979867867188,
+  "balance_error": 2.042810365310288e-14,
+  "chi1": 0.9683321077094288,
+  "chi2": 0.9532838850717136,
+  "components": [
+    1.002501277713341,
+    0.45607918538896874,
+    0.10557490242324885,
+    -3.1132135098838036
+  ],
+  "harvest": 3.8915168873547543,
+  "harvest_rule": "left",
+  "iterations": 1191,
+  "forward": 1192,
+  "adjoint": 1192,
+  "seconds": 0.38385945899972285,
+  "theta": 0.0093,
+  "accepted": true,
+  "label": "I",
+  "method": "FBS",
+  "timed_seconds": 0.3838673750015005,
+  "verified_residual": 9.960862548119565e-07,
+  "samples": 1194,
+  "first_accepted_seconds": 0.3837060410005506
+}
