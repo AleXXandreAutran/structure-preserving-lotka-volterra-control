@@ -438,6 +438,32 @@ def reference():
             )
             rows.append(r)
             save('reference_accuracy', rows)
+
+    # Keep each optimized control fixed as only the validation grid changes.
+    controls = {}
+    for label in LABELS:
+        P = problem(label, M=20, N=960)
+        with np.load(OUT / f'temporal_{label}_960.npz') as data:
+            u = data['u']
+        _, gradient, _, _ = P.evaluate(u)
+        controls[label] = P, u, P.residual(u, gradient)
+
+    paired = []
+    for M in [80, 160, 320]:
+        costs = {}
+        for label, (P, u, residual) in controls.items():
+            costs[label] = continuous_time_reference(P, u, M=M)
+            costs[label]['own_grid_residual'] = residual
+        paired.append(dict(
+            M=20,
+            N=960,
+            Mref=M,
+            controls=costs,
+            P0_minus_P1=costs['left']['objective'] - costs['flux']['objective'],
+        ))
+    save('paired_reference_20_960', paired)
+
+
 if __name__ == '__main__':
     save(
         'environment',
