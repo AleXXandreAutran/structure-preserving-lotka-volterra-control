@@ -142,27 +142,30 @@ def run():
     X, Z = np.meshgrid(xx, zz)
     for ax, fun, title in zip(axes, [f0, f1], [PROBLEM_LABELS['positive'], PROBLEM_LABELS['flux']]):
         cs = ax.contourf(X, Z, fun(X, Z), levels=30, cmap='viridis')
-        fig.colorbar(cs, ax=ax, label='Normalized cost')
-        ax.set(xlabel='First effort x', ylabel='Second effort z', title=title)
-    axes[0].plot(xf, zf, 'r*', ms=10)
-    axes[0].plot(0, 2, 'ro', ms=5, clip_on=False, zorder=5)
-    axes[1].plot(tf, tf, 'r*', ms=10)
+        fig.colorbar(cs, ax=ax, label='Reduced cost')
+        ax.set(xlabel=r'First effort $u^0$', ylabel=r'Second effort $u^1$', title=title)
+    axes[0].plot(xf, zf, 'r*', ms=12, mec='white', mew=0.6)
+    axes[0].plot(0, 2, 'ro', ms=6, mec='white', mew=0.6, clip_on=False, zorder=5)
+    axes[1].plot(tf, tf, 'r*', ms=12, mec='white', mew=0.6)
     fig.savefig(FIG / 'reduced_landscape.pdf')
     fig.savefig(FIG / 'reduced_landscape.png', dpi=200)
     plt.close(fig)
     x = np.linspace(0, 2, 501)
     z = 2 - x
-    fig, ax = plt.subplots(figsize=(4.8, 3.0), layout='constrained')
+    fig, ax = plt.subplots(figsize=(3.65, 3.0), layout='constrained')
     budget0 = lambda x, z: 0.5 * (x * x + z * z) - 10 * (x + z / (1 + x))
     budget1 = lambda x, z: 0.5 * (x * x + z * z) + 10 / ((1 + x) * (1 + z)) - 10
     budget_continuous = lambda x, z: 0.5 * (x * x + z * z) - 10 * (1 - np.exp(-(x + z)))
     assert 1 < 10 / (1 + 2) ** 2
-    for fun, label, color in [
-        (budget0, PROBLEM_LABELS['positive'], PROBLEM_COLORS['positive']),
-        (budget1, PROBLEM_LABELS['flux'], PROBLEM_COLORS['flux']),
-        (budget_continuous, 'Continuous', GUIDE_COLOR),
+    midpoint = len(x) // 2
+    for fun, label, color, line, marker, minima in [
+        (budget0, PROBLEM_LABELS['positive'], PROBLEM_COLORS['positive'], '-', 'o', [0, len(x) - 1]),
+        (budget1, PROBLEM_LABELS['flux'], PROBLEM_COLORS['flux'], '--', 'D', [midpoint]),
+        (budget_continuous, 'Continuous', GUIDE_COLOR, ':', 's', [midpoint]),
     ]:
-        ax.plot(x, fun(x, z), label=label, color=color)
+        ax.plot(x, fun(x, z), label=label, color=color, linestyle=line, linewidth=1.6,
+                marker=marker, markevery=minima, markersize=6.7, markerfacecolor='white',
+                markeredgecolor=color, markeredgewidth=1.4)
     (OUT / 'reduced_budget.json').write_text(json.dumps(
         dict(
             tau=1,
@@ -178,8 +181,8 @@ def run():
         ),
         indent=2,
     ))
-    ax.set(xlabel='First effort x (second effort = 2-x)', ylabel='Normalized cost')
-    ax.legend()
+    ax.set(xlabel=r'First effort $u^0$', ylabel='Reduced cost', xticks=[0, 0.5, 1, 1.5, 2])
+    ax.legend(loc='center', bbox_to_anchor=(0.5, 0.49), fontsize=9, framealpha=1)
     ax.grid(alpha=0.25)
     fig.savefig(FIG / 'reduced_budget.pdf')
     fig.savefig(FIG / 'reduced_budget.png', dpi=200)
